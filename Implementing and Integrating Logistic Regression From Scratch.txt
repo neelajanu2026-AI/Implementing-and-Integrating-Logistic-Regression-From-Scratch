@@ -14,3 +14,74 @@ X, y = make_classification(n_samples=1000, n_features=5,
 
 # Split into training and testing sets (80/20 split)
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+
+# -----------------------------
+# Step 2: Logistic Regression Implementation
+# -----------------------------
+class LogisticRegressionScratch:
+    def __init__(self, learning_rate=0.01, n_iterations=1000):
+        # Initialize hyperparameters
+        self.learning_rate = learning_rate
+        self.n_iterations = n_iterations
+        self.weights = None
+        self.bias = None
+
+    def sigmoid(self, z):
+        # Sigmoid function maps values to probabilities between 0 and 1
+        return 1 / (1 + np.exp(-z))
+
+    def fit(self, X, y):
+        # Initialize weights and bias
+        n_samples, n_features = X.shape
+        self.weights = np.zeros(n_features)
+        self.bias = 0
+
+        # Gradient Descent loop
+        for _ in range(self.n_iterations):
+            # Linear model: Xw + b
+            linear_model = np.dot(X, self.weights) + self.bias
+            # Apply sigmoid to get probabilities
+            y_predicted = self.sigmoid(linear_model)
+
+            # Compute gradients
+            dw = (1 / n_samples) * np.dot(X.T, (y_predicted - y))
+            db = (1 / n_samples) * np.sum(y_predicted - y)
+
+            # Update weights and bias
+            self.weights -= self.learning_rate * dw
+            self.bias -= self.learning_rate * db
+
+    def predict(self, X):
+        # Predict class labels (0 or 1) based on probability threshold 0.5
+        linear_model = np.dot(X, self.weights) + self.bias
+        y_predicted = self.sigmoid(linear_model)
+        return [1 if i > 0.5 else 0 for i in y_predicted]
+
+
+# -----------------------------
+# Step 3: Training the Model
+# -----------------------------
+model = LogisticRegressionScratch(learning_rate=0.1, n_iterations=1000)
+model.fit(X_train, y_train)
+
+# -----------------------------
+# Step 4: Evaluation
+# -----------------------------
+y_pred = model.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("Precision:", precision_score(y_test, y_pred))
+print("Recall:", recall_score(y_test, y_pred))
+print("F1 Score:", f1_score(y_test, y_pred))
+print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
+
+
+# -----------------------------
+# Step 5: Coefficient Interpretation
+# -----------------------------
+# The learned weights (coefficients) indicate feature importance.
+# Positive weights -> increase likelihood of class 1
+# Negative weights -> decrease likelihood of class 1
+print("Learned Coefficients:", model.weights)
+print("Bias Term:", model.bias)
